@@ -6,14 +6,26 @@ import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.*;
 
+/*
+ * Speichert die Bibliothek als JSON-Datei.
+ *
+ * Bewusst ohne externe Bibliothek: Die Aufgabe verlangt ein Programm, das ohne weitere
+ * Installation läuft. Deshalb wird nur so viel JSON verstanden, wie diese Anwendung
+ * selbst schreibt (ein Objekt pro Spiel, ein Feld pro Zeile). Alles andere wird nicht
+ * geraten, sondern als Fehler oder leere Bibliothek behandelt.
+ */
 public class GameJsonStorage {
 
     private final File storageFile;
 
+    // Merkt sich den Pfad der Bibliotheksdatei.
     public GameJsonStorage(String filePath) {
         this.storageFile = new File(filePath);
     }
 
+    // Schreibt zuerst in eine temporäre Datei und ersetzt danach die Zieldatei.
+    // Grund: Bricht der Schreibvorgang ab (Platte voll, Rechner aus), bleibt die alte
+    // Bibliothek unverändert, statt halb überschrieben zu sein.
     public void save(List<Game> games) throws IOException {
         File parentDir = storageFile.getParentFile();
         if (parentDir != null) {
@@ -65,6 +77,8 @@ public class GameJsonStorage {
         }
     }
 
+    // Liest die Datei und baut daraus die Spieleliste auf.
+    // Eine fehlende Datei ist kein Fehler, sondern der normale erste Start.
     public List<Game> load() throws IOException {
         List<Game> games = new ArrayList<>();
         if (!storageFile.exists() || storageFile.length() == 0) {
@@ -81,6 +95,8 @@ public class GameJsonStorage {
             return games;
         }
 
+        // Die Objekte werden am Trennmuster '}, {' geschnitten. Das ist nur zulässig,
+        // weil escapeJson dafür sorgt, dass kein Textfeld diese Zeichenfolge enthält.
         String[] rawObjects = content.split("(?<=\\})\\s*,\\s*(?=\\{)");
 
         for (String raw : rawObjects) {
@@ -129,6 +145,7 @@ public class GameJsonStorage {
         return games;
     }
 
+    // Liest ein JSON-Array aus Zeichenketten, zum Beispiel die Genres.
     private List<String> parseStringArray(String object, String key) throws IOException {
         List<String> values = new ArrayList<>();
         String field = "\"" + key + "\"";
@@ -184,6 +201,7 @@ public class GameJsonStorage {
         throw new IOException("Nicht geschlossenes JSON-Array für '" + key + "'.");
     }
 
+    // Setzt Escape-Sequenzen wieder in normale Zeichen um.
     private String unescapeJson(String value) throws IOException {
         StringBuilder unescaped = new StringBuilder();
         for (int i = 0; i < value.length(); i++) {
@@ -224,6 +242,7 @@ public class GameJsonStorage {
         return unescaped.toString();
     }
 
+    // Hängt ein Textfeld an das Objekt; null wird als JSON-null geschrieben.
     private void appendField(StringBuilder sb, String key, String value, boolean trailingComma) {
         sb.append("    \"").append(key).append("\": ");
         if (value == null) {
@@ -235,10 +254,12 @@ public class GameJsonStorage {
         sb.append("\n");
     }
 
+    // Hängt ein Zahlenfeld an das Objekt.
     private void appendNumber(StringBuilder sb, String key, int value) {
         sb.append("    \"").append(key).append("\": ").append(value).append(",\n");
     }
 
+    // Hängt ein Array aus Zeichenketten an das Objekt.
     private void appendStringList(StringBuilder sb, String key, List<String> list) {
         sb.append("    \"").append(key).append("\": [");
         if (list != null && !list.isEmpty()) {
@@ -250,6 +271,10 @@ public class GameJsonStorage {
         sb.append("],\n");
     }
 
+    // Maskiert Anführungszeichen, Backslash und Steuerzeichen.
+    // Ohne diese Maskierung würde ein Titel mit Anführungszeichen die Datei
+    // unlesbar machen und beim nächsten Start Daten kosten.
+    // Gleichzeitig entsteht nie die Folge '}, {' innerhalb eines Textes.
     private String escapeJson(String s) {
         StringBuilder escaped = new StringBuilder();
         for (int i = 0; i < s.length(); i++) {
@@ -278,6 +303,9 @@ public class GameJsonStorage {
         return escaped.toString();
     }
 
+    // Zerlegt ein Objekt zeilenweise in Schlüssel-Wert-Paare.
+    // Zeilenweise genügt, weil appendField jedes Feld mit Zeilenumbruch schreibt;
+    // damit kann ein Doppelpunkt im Titel den Aufbau nicht zerstören.
     private Map<String, String> parseJsonObject(String block) throws IOException {
         Map<String, String> map = new HashMap<>();
         String[] lines = block.split("\n");

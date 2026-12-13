@@ -12,10 +12,15 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.ListSelectionModel;
 
+/*
+ * Dialog zur Pflege der Kategorien: Werte anlegen, umbenennen und löschen.
+ */
 public final class CategoryAdminDialog {
+    // Hilfsklasse ohne Instanzen.
     private CategoryAdminDialog() {
     }
 
+    // Zeigt den Dialog und liefert die geänderten Kategorien.
     public static GameCategories showDialog(
             Component parent, GameCategories current, List<Game> games) {
         GameCategories edited = new GameCategories(current);
@@ -104,6 +109,8 @@ public final class CategoryAdminDialog {
             if (selected == null) {
                 return;
             }
+            // Referenzielle Integrität: Ein Wert, den noch ein Spiel benutzt, darf nicht
+            // verschwinden - sonst zeigt das Spiel später eine unbekannte ID an.
             if (GameCategories.isUsed(category, selected.getId(), games)) {
                 JOptionPane.showMessageDialog(parent,
                         "Dieser Wert wird noch von mindestens einem Spiel verwendet. "
@@ -132,6 +139,7 @@ public final class CategoryAdminDialog {
         return result == JOptionPane.OK_OPTION ? edited : null;
     }
 
+    // Wählt den Wert mit der gegebenen ID in der Liste aus.
     private static void selectValue(
             JList<GameCategories.Option> valuesList, String id) {
         for (int i = 0; i < valuesList.getModel().getSize(); i++) {
@@ -142,6 +150,7 @@ public final class CategoryAdminDialog {
         }
     }
 
+    // Passt die Schaltflächen an die aktuelle Auswahl an.
     private static void updateButtons(
             JList<GameCategories.Option> valuesList,
             JButton renameButton,
@@ -151,6 +160,7 @@ public final class CategoryAdminDialog {
         removeButton.setEnabled(selected);
     }
 
+    // Zeigt eine Fehlermeldung des Modells im Dialog an.
     private static void showValidationError(Component parent, IllegalArgumentException error) {
         JOptionPane.showMessageDialog(parent, error.getMessage(),
                 "Eingabe prüfen", JOptionPane.ERROR_MESSAGE);

@@ -4,7 +4,10 @@
     "title": "Baldur's Gate 3",
     "developer": "Larian Studios",
     "releaseYear": 2023,
-    "genres": ["CRPG", "Turn-Based"],
+    "genres": [
+      "CRPG",
+      "Turn-Based"
+    ],
     "series": null,
     "platform": "PC",
     "distributionType": "DIGITAL",
@@ -20,7 +23,10 @@
     "title": "The Legend of Zelda: Ocarina of Time",
     "developer": "Nintendo EAD",
     "releaseYear": 1998,
-    "genres": ["Action-Adventure", "Fantasy"],
+    "genres": [
+      "Action-Adventure",
+      "Fantasy"
+    ],
     "series": "The Legend of Zelda",
     "platform": "NINTENDO_RETRO",
     "distributionType": "PHYSICAL",
@@ -36,7 +42,10 @@
     "title": "Tekken 3",
     "developer": "Namco",
     "releaseYear": 1998,
-    "genres": ["Fighting", "Beat 'em up"],
+    "genres": [
+      "Fighting",
+      "Beat 'em up"
+    ],
     "series": "Tekken",
     "platform": "PLAYSTATION_RETRO",
     "distributionType": "PHYSICAL",
@@ -48,43 +57,14 @@
     "notes": "Arcade-Modus mit allen Kämpfern beendet, Gon und Dr. Bosconovitch freigeschaltet."
   },
   {
-    "id": "c3d4e5f6-a7b8-4c9d-0e1f-23456789abcd",
-    "title": "RollerCoaster Tycoon Das ist ein test",
-    "developer": "Chris Sawyer Productions",
-    "releaseYear": 1999,
-    "genres": ["Wirtschaftssimulation", "Strategie"],
-    "series": "RollerCoaster Tycoon",
-    "platform": "PLAYSTATION_4",
-    "distributionType": "PHYSICAL",
-    "storefront": "NONE",
-    "condition": "NOT_APPLICABLE",
-    "status": "PLAYING",
-    "completionDate": null,
-    "rating": 9,
-    "notes": "Klassiker. Aktuell am Park 'Diamond Heights'."
-  },
-  {
-    "id": "ac024637-f13c-4fc0-8f36-4e01089dae7c",
-    "title": "Tewst",
-    "developer": "fwfw",
-    "releaseYear": 0,
-    "genres": ["RPG"],
-    "series": "fefefae",
-    "platform": "PC",
-    "distributionType": "DIGITAL",
-    "storefront": "STEAM",
-    "condition": "NOT_APPLICABLE",
-    "status": "UNPLAYED",
-    "completionDate": null,
-    "rating": 0,
-    "notes": "ygyrgyrg"
-  },
-  {
     "id": "4110056f-1802-4aa0-bfd7-612d0ade37c4",
     "title": "The Elder Scrolls V: Skyrim",
     "developer": "Bethesda Game Studios",
     "releaseYear": 2011,
-    "genres": ["RPG", "Open World"],
+    "genres": [
+      "RPG",
+      "Open World"
+    ],
     "series": "The Elder Scrolls",
     "platform": "PC",
     "distributionType": "DIGITAL",
@@ -100,7 +80,10 @@
     "title": "Minecraft",
     "developer": "Mojang Studios",
     "releaseYear": 2011,
-    "genres": ["Sandbox", "Survival"],
+    "genres": [
+      "Sandbox",
+      "Survival"
+    ],
     "series": null,
     "platform": "PC",
     "distributionType": "DIGITAL",
@@ -116,7 +99,10 @@
     "title": "Elden Ring",
     "developer": "FromSoftware",
     "releaseYear": 2022,
-    "genres": ["Action-RPG", "Open World"],
+    "genres": [
+      "Action-RPG",
+      "Open World"
+    ],
     "series": null,
     "platform": "PLAYSTATION_5",
     "distributionType": "PHYSICAL",
@@ -132,7 +118,10 @@
     "title": "Red Dead Redemption 2",
     "developer": "Rockstar Games",
     "releaseYear": 2018,
-    "genres": ["Action-Adventure", "Western"],
+    "genres": [
+      "Action-Adventure",
+      "Western"
+    ],
     "series": "Red Dead",
     "platform": "PLAYSTATION_4",
     "distributionType": "PHYSICAL",
@@ -148,7 +137,10 @@
     "title": "Portal 2",
     "developer": "Valve",
     "releaseYear": 2011,
-    "genres": ["Puzzle", "Platformer"],
+    "genres": [
+      "Puzzle",
+      "Platformer"
+    ],
     "series": "Portal",
     "platform": "PC",
     "distributionType": "DIGITAL",
@@ -164,7 +156,10 @@
     "title": "Super Mario Odyssey",
     "developer": "Nintendo EPD",
     "releaseYear": 2017,
-    "genres": ["Platformer", "Adventure"],
+    "genres": [
+      "Platformer",
+      "Adventure"
+    ],
     "series": "Super Mario",
     "platform": "NINTENDO_SWITCH",
     "distributionType": "PHYSICAL",
@@ -180,7 +175,10 @@
     "title": "God of War Ragnarök",
     "developer": "Santa Monica Studio",
     "releaseYear": 2022,
-    "genres": ["Action-Adventure", "Action"],
+    "genres": [
+      "Action-Adventure",
+      "Action"
+    ],
     "series": "God of War",
     "platform": "PLAYSTATION_5",
     "distributionType": "PHYSICAL",
@@ -196,7 +194,10 @@
     "title": "Stardew Valley",
     "developer": "ConcernedApe",
     "releaseYear": 2016,
-    "genres": ["Simulation", "RPG"],
+    "genres": [
+      "Simulation",
+      "RPG"
+    ],
     "series": null,
     "platform": "PC",
     "distributionType": "DIGITAL",
@@ -212,7 +213,10 @@
     "title": "Cyberpunk 2077",
     "developer": "CD Projekt Red",
     "releaseYear": 2020,
-    "genres": ["RPG", "Open World"],
+    "genres": [
+      "RPG",
+      "Open World"
+    ],
     "series": null,
     "platform": "PC",
     "distributionType": "DIGITAL",
@@ -228,7 +232,10 @@
     "title": "Hades",
     "developer": "Supergiant Games",
     "releaseYear": 2020,
-    "genres": ["Roguelike", "Action"],
+    "genres": [
+      "Roguelike",
+      "Action"
+    ],
     "series": null,
     "platform": "NINTENDO_SWITCH",
     "distributionType": "PHYSICAL",

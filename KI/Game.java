@@ -3,7 +3,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-// Hauptklasse für ein Spiel
+/*
+ * Datenmodell eines Spiels.
+ *
+ * Die ID wird beim Erzeugen vergeben und beim Laden aus der Datei übernommen.
+ * Sie ist der einzige stabile Bezug auf einen Datensatz: Titel dürfen sich
+ * doppeln und dürfen sich ändern, ohne dass Verweise brechen.
+ */
 public class Game {
     private String id;
     private String title;

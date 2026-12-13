@@ -10,13 +10,24 @@ import java.util.List;
 import java.util.Properties;
 import java.util.Set;
 
+/*
+ * Liest und schreibt die Kategorien als Properties-Datei in UTF-8.
+ *
+ * Warum Reader/Writer statt Properties.load(InputStream): Die Stream-Variante arbeitet
+ * mit ISO-8859-1 und würde Umlaute in den Anzeigetexten zerstören. Mit einem Reader
+ * lässt sich UTF-8 vorgeben, sodass 'Zustand' und 'Spielstatus' lesbar bleiben.
+ */
 public class GameCategoryStorage {
     private final File storageFile;
 
+    // Merkt sich den Pfad der Kategorien-Datei.
     public GameCategoryStorage(String filePath) {
         storageFile = new File(filePath);
     }
 
+    // Baut die Kategorien aus der Datei auf und prüft Anzahl, IDs und Texte.
+    // Die Prüfung ist absichtlich streng: Eine halb kaputte Kategorien-Datei würde
+    // sonst dazu führen, dass Spiele auf IDs zeigen, die es nicht mehr gibt.
     public GameCategories load() throws IOException {
         GameCategories categories = new GameCategories();
         if (!storageFile.exists()) {
@@ -56,6 +67,8 @@ public class GameCategoryStorage {
                 if (id == null || label == null || id.isBlank() || label.isBlank()) {
                     throw new IOException("Ungültiger Eintrag in Kategorie " + category + ".");
                 }
+                // Dubletten werden ohne Rücksicht auf Gross-/Kleinschreibung erkannt,
+                // weil 'Steam' und 'steam' in der Auswahlliste sonst doppelt erscheinen.
                 if (!ids.add(id) || !labels.add(label.toLowerCase(java.util.Locale.ROOT))) {
                     throw new IOException("Doppelte Werte in Kategorie " + category + ".");
                 }
@@ -70,6 +83,8 @@ public class GameCategoryStorage {
         return categories;
     }
 
+    // Schreibt Anzahl und Werte je Kategorie als Schlüssel-Wert-Paare.
+    // Auch hier erst temporär schreiben, damit ein Abbruch die alte Datei nicht zerstört.
     public void save(GameCategories categories) throws IOException {
         File parent = storageFile.getAbsoluteFile().getParentFile();
         if (parent != null) {

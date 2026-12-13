@@ -32,9 +32,17 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
+/*
+ * Hauptfenster der KI-Variante mit Seitenleiste, Suche, Sortierung und Detailbereich.
+ *
+ * Zwei Listen mit Absicht: 'games' ist der gespeicherte Bestand, 'gamesModel' nur das,
+ * was gerade sichtbar ist. Suche und Sortierung arbeiten auf dem Modell und lassen den
+ * Bestand unangetastet - sonst würde ein Filter beim nächsten Speichern Daten loeschen.
+ */
 public class GameLibraryFrame extends JFrame {
     private static final long serialVersionUID = 1L;
 
+    // Die Felder, nach denen sortiert werden kann.
     private enum SortField {
         TITLE("Titel"),
         RELEASE_YEAR("Erscheinungsjahr"),
@@ -144,6 +152,7 @@ public class GameLibraryFrame extends JFrame {
         add(detailsPanel, BorderLayout.CENTER);
     }
 
+    // Erzeugt den Kopfbereich mit Titel, Suchfeld und Spielzähler.
     private JPanel createSidebarHeader(int gameCount) {
         JPanel header = new JPanel(new BorderLayout(0, 8));
         header.setBackground(SIDEBAR);
@@ -205,6 +214,7 @@ public class GameLibraryFrame extends JFrame {
         return header;
     }
 
+    // Erzeugt die Schaltflächen zum Anlegen, Bearbeiten und Löschen.
     private JPanel createSidebarActions() {
         JPanel actions = new JPanel(new GridLayout(0, 2, 6, 6));
         actions.setBackground(SIDEBAR);
@@ -230,6 +240,9 @@ public class GameLibraryFrame extends JFrame {
         return actions;
     }
 
+    // Öffnet den Dialog für einen neuen Eintrag und speichert nach Bestätigung.
+    // Die alte Suche wird geleert, damit der neue Eintrag nicht durch einen aktiven
+    // Filter unsichtbar bleibt und der Benutzer den Eindruck hat, nichts sei passiert.
     private void addGame() {
         Game draft = new Game("", "PC", "PHYSICAL", 0);
         draft.setStorefront("NONE");
@@ -244,6 +257,7 @@ public class GameLibraryFrame extends JFrame {
         saveAndRefresh(updatedGames, createdGame.getId(), -1);
     }
 
+    // Bearbeitet den ausgewählten Eintrag über eine Kopie.
     private void editSelectedGame() {
         Game selectedGame = gameList.getSelectedValue();
         if (selectedGame == null) {
@@ -262,6 +276,9 @@ public class GameLibraryFrame extends JFrame {
         saveAndRefresh(updatedGames, updatedGame.getId(), gameList.getSelectedIndex());
     }
 
+    // Löscht den ausgewählten Eintrag nach Rückfrage.
+    // Die Rückfrage ist Pflicht, weil es keine Sicherung und kein Undo gibt:
+    // ein versehentlicher Klick wäre dauerhaft.
     private void deleteSelectedGame() {
         Game selectedGame = gameList.getSelectedValue();
         if (selectedGame == null) {
@@ -280,6 +297,10 @@ public class GameLibraryFrame extends JFrame {
         saveAndRefresh(updatedGames, null, gameList.getSelectedIndex());
     }
 
+    // Schreibt die Liste, übernimmt sie erst danach und stellt die Auswahl wieder her.
+    // Reihenfolge ist bewusst: erst die Kopie speichern, dann den sichtbaren Zustand
+    // übernehmen. Schlägt das Schreiben fehl, bleibt die Oberfläche unverändert und
+    // zeigt keinen Datensatz an, der gar nicht in der Datei steht.
     private void saveAndRefresh(List<Game> updatedGames, String selectedId, int fallbackIndex) {
         try {
             storage.save(updatedGames);
@@ -314,6 +335,9 @@ public class GameLibraryFrame extends JFrame {
         updateActionButtons();
     }
 
+    // Sortiert die Liste und behält dabei den ausgewählten Eintrag.
+    // Gemerkt wird die ID, nicht der Index: nach dem Sortieren steht dasselbe Spiel
+    // an einer anderen Position.
     private void applySort() {
         String selectedId = gameList.getSelectedValue() == null
                 ? null : gameList.getSelectedValue().getId();
@@ -330,6 +354,7 @@ public class GameLibraryFrame extends JFrame {
         }
     }
 
+    // Wendet Sortierfeld und Richtung auf die angezeigten Daten an.
     private void sortGames() {
         SortField selectedField = (SortField) sortFieldSelector.getSelectedItem();
         if (selectedField == null) {
@@ -353,11 +378,14 @@ public class GameLibraryFrame extends JFrame {
         if (!sortAscending) {
             comparator = comparator.reversed();
         }
+        // Titel und ID als zweites und drittes Kriterium halten die Reihenfolge stabil,
+        // wenn zwei Spiele im gewählten Feld gleich sind (Java sortiert stabil).
         games.sort(comparator.thenComparing(
                 textComparator(Game::getTitle)).thenComparing(Game::getId));
         applyFilter();
     }
 
+    // Füllt die sichtbare Liste mit den Treffern der Live-Suche.
     private void applyFilter() {
         Game selectedGame = gameList.getSelectedValue();
         String selectedId = selectedGame == null ? null : selectedGame.getId();
@@ -384,6 +412,7 @@ public class GameLibraryFrame extends JFrame {
         updateActionButtons();
     }
 
+    // Sucht die Position eines Spiels anhand seiner ID.
     private int indexOfGame(String id) {
         for (int i = 0; i < games.size(); i++) {
             if (id.equals(games.get(i).getId())) {
@@ -393,6 +422,7 @@ public class GameLibraryFrame extends JFrame {
         return -1;
     }
 
+    // Zeigt einen Hinweis, wenn die Suche nichts findet.
     private void showNoSearchResults(String query) {
         JPanel prompt = new JPanel(new BorderLayout(0, 10));
         prompt.setOpaque(false);
@@ -413,6 +443,7 @@ public class GameLibraryFrame extends JFrame {
         detailsPanel.repaint();
     }
 
+    // Vergleicht zwei Spiele über ein Textfeld nach deutscher Sortierordnung.
     private Comparator<Game> textComparator(Function<Game, String> valueGetter) {
         Collator collator = Collator.getInstance(Locale.GERMAN);
         collator.setStrength(Collator.PRIMARY);
@@ -422,12 +453,14 @@ public class GameLibraryFrame extends JFrame {
                 valueGetter.apply(second) == null ? "" : valueGetter.apply(second));
     }
 
+    // Zeigt die Anzahl der gespeicherten Spiele in der Seitenleiste.
     private void updateGameCount(int gameCount) {
         if (gameCountLabel != null) {
             gameCountLabel.setText(gameCount + (gameCount == 1 ? " Spiel" : " Spiele"));
         }
     }
 
+    // Aktiviert oder deaktiviert Aktionen passend zur Auswahl.
     private void updateActionButtons() {
         boolean hasSelection = gameList.getSelectedIndex() >= 0;
         if (editButton != null) {
@@ -439,12 +472,14 @@ public class GameLibraryFrame extends JFrame {
         }
     }
 
+    // Schaltet den Admin-Modus um, der die Kategorienverwaltung freischaltet.
     private void toggleAdminMode() {
         adminMode = !adminMode;
         adminModeButton.setText(adminMode ? "Admin-Modus: AN" : "Admin-Modus: AUS");
         updateActionButtons();
     }
 
+    // Öffnet die Kategorienverwaltung und übernimmt Änderungen nach dem Speichern.
     private void manageCategories() {
         if (!adminMode) {
             return;
@@ -472,6 +507,7 @@ public class GameLibraryFrame extends JFrame {
         }
     }
 
+    // Zeigt einen Platzhalter, solange nichts ausgewählt ist.
     private void showSelectionPrompt() {
         JPanel prompt = new JPanel(new BorderLayout(0, 10));
         prompt.setOpaque(false);
@@ -496,6 +532,7 @@ public class GameLibraryFrame extends JFrame {
         detailsPanel.repaint();
     }
 
+    // Stellt ein Spiel im Detailbereich dar.
     private void showGameDetails(Game game) {
         JPanel content = new JPanel(new BorderLayout(0, 22));
         content.setOpaque(false);
@@ -572,6 +609,7 @@ public class GameLibraryFrame extends JFrame {
         detailsPanel.repaint();
     }
 
+    // Fügt eine Karte mit mehreren Detailzeilen hinzu.
     private void addDetailCard(JPanel parent, String title, int row, int column, Detail... details) {
         JPanel card = new JPanel(new GridBagLayout());
         card.setBackground(CARD);
@@ -605,6 +643,7 @@ public class GameLibraryFrame extends JFrame {
         parent.add(card, cardConstraints);
     }
 
+    // Erzeugt eine Zeile aus Beschriftung und Wert.
     private JPanel createDetailRow(Detail detail) {
         JPanel row = new JPanel(new BorderLayout(0, 3));
         row.setOpaque(false);
@@ -622,6 +661,7 @@ public class GameLibraryFrame extends JFrame {
         return row;
     }
 
+    // Zeigt die Notizen eines Spiels in einer eigenen Karte.
     private JPanel createNotesCard(String notes) {
         JPanel card = new JPanel(new BorderLayout(0, 10));
         card.setBackground(CARD);
@@ -645,18 +685,22 @@ public class GameLibraryFrame extends JFrame {
         return card;
     }
 
+    // Erzeugt ein Paar aus Beschriftung und Wert.
     private Detail detail(String label, String value) {
         return new Detail(label, value);
     }
 
+    // Ersetzt fehlende Werte durch einen Gedankenstrich.
     private String valueOrDash(Object value) {
         return value == null || value.toString().isBlank() ? "-" : value.toString();
     }
 
+    // Übersetzt eine Kategorie-ID in den Anzeigetext.
     private String categoryLabel(GameCategories.Category category, String id) {
         return categories.label(category, id);
     }
 
+    // Kleiner Datensatz für eine Detailzeile.
     private static class Detail {
         private final String label;
         private final String value;
@@ -694,6 +738,7 @@ public class GameLibraryFrame extends JFrame {
             return value == null || value.toString().isBlank() ? "-" : value.toString();
         }
 
+        // Maskiert HTML-Zeichen, weil die Detailansicht HTML nutzt.
         private String escapeHtml(String text) {
             return text.replace("&", "&amp;")
                     .replace("<", "&lt;")

@@ -3,7 +3,15 @@ import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
+/*
+ * Startpunkt der Anwendung: lädt Kategorien und Spiele und öffnet das Hauptfenster.
+ */
 public class Main {
+    // Liest die Dateien ein und startet die Oberfläche im Event Dispatch Thread.
+    // Das Lesen passiert außerhalb des EDT, damit das Fenster nicht hängt;
+    // das Aufbauen der Oberfläche muss dagegen im EDT laufen (Swing-Regel).
+    // Gefangen wird nur IOException: Ein Programmierfehler soll sichtbar bleiben
+    // und nicht als 'Datei kaputt' getarnt werden.
     public static void main(String[] args) {
         String filePath = "spielebibliothek.json";
         GameJsonStorage storage = new GameJsonStorage(filePath);
@@ -23,6 +31,7 @@ public class Main {
         }
     }
 
+    // Zeigt eine Meldung an; dient auch der Fehlermeldung beim Start.
     private static void showMessage(String message, String title, int messageType) {
         SwingUtilities.invokeLater(
                 () -> JOptionPane.showMessageDialog(null, message, title, messageType));

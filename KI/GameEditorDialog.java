@@ -15,10 +15,20 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 
+/*
+ * Modaler Dialog zum Anlegen und Bearbeiten eines Spiels; die Prüfung steckt in applyValues.
+ *
+ * Der Dialog arbeitet auf einer Kopie des Spiels. Bricht der Benutzer ab, bleibt das
+ * Original unverändert; erst nach 'OK' und bestandener Prüfung wird es ersetzt.
+ */
 public final class GameEditorDialog {
+    // Hilfsklasse ohne Instanzen.
     private GameEditorDialog() {
     }
 
+    // Zeigt den Dialog und liefert das bearbeitete Spiel oder null bei Abbruch.
+    // Die Schleife ist nötig, weil nach einer Fehlermeldung die bereits getippten
+    // Werte erhalten bleiben sollen - der Benutzer muss nicht alles neu eingeben.
     public static Game showDialog(Component parent, Game original, GameCategories categories) {
         Game draft = copyOf(original);
 
@@ -101,6 +111,8 @@ public final class GameEditorDialog {
         }
     }
 
+    // Prüft die Eingaben und baut daraus das Spiel; bei Fehlern folgt eine IllegalArgumentException.
+    // Geprüft wird vor dem Schreiben, damit keine ungültigen Werte in der Datei landen.
     private static Game applyValues(
             Game draft,
             JTextField titleField,
@@ -160,6 +172,7 @@ public final class GameEditorDialog {
         return draft;
     }
 
+    // Wandelt eine Texteingabe in eine Zahl um und nennt das betroffene Feld in der Meldung.
     private static int parseInteger(String value, String fieldName) {
         try {
             return Integer.parseInt(value.trim());
@@ -169,6 +182,7 @@ public final class GameEditorDialog {
         }
     }
 
+    // Zerlegt die Genre-Eingabe am Komma und entfernt Leerzeichen.
     private static List<String> parseGenres(String value) {
         List<String> genres = new ArrayList<>();
         Arrays.stream(value.split(","))
@@ -178,6 +192,7 @@ public final class GameEditorDialog {
         return genres;
     }
 
+    // Kopiert ein Spiel, damit das Original erst nach Bestätigung ersetzt wird.
     private static Game copyOf(Game original) {
         Game copy = new Game();
         copy.setId(original.getId());
@@ -198,6 +213,7 @@ public final class GameEditorDialog {
         return copy;
     }
 
+    // Hängt eine beschriftete Eingabezeile an das Formular.
     private static void addRow(JPanel panel, int row, String label, JComponent field) {
         GridBagConstraints labelConstraints = new GridBagConstraints();
         labelConstraints.gridx = 0;
@@ -240,6 +256,7 @@ public final class GameEditorDialog {
         combo.setSelectedItem(selected);
     }
 
+    // Liest die ID des ausgewählten Kategoriewerts.
     private static String optionId(JComboBox<GameCategories.Option> combo) {
         GameCategories.Option option = (GameCategories.Option) combo.getSelectedItem();
         return option == null ? null : option.getId();
@@ -256,10 +273,12 @@ public final class GameEditorDialog {
         conditionField.setEnabled(!digital);
     }
 
+    // Ersetzt null durch einen leeren String.
     private static String textOrEmpty(String value) {
         return value == null ? "" : value;
     }
 
+    // Wandelt eine leere Eingabe in null um.
     private static String nullableText(String value) {
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
